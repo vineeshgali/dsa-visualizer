@@ -10,16 +10,15 @@ type Tab = "tree" | "code" | "explanation";
 export default function Home() {
   const [problem, setProblem] = useState("");
   const [language, setLanguage] = useState("Python 3");
+  const [approach, setApproach] = useState("Optimal");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   
-  const [solutions, setSolutions] = useState<{ bruteForce: string; better: string; optimal: string } | null>(null);
+  const [solutionCode, setSolutionCode] = useState("");
   const [explanation, setExplanation] = useState<string[]>([]);
-  const [trees, setTrees] = useState<{ bruteForce: TreeNodeData; better: TreeNodeData; optimal: TreeNodeData } | null>(null);
+  const [executionTree, setExecutionTree] = useState<TreeNodeData | null>(null);
   
   const [activeTab, setActiveTab] = useState<Tab>("tree");
-  const [activeCodeTab, setActiveCodeTab] = useState<"bruteForce" | "better" | "optimal">("optimal");
-  const [activeTreeTab, setActiveTreeTab] = useState<"bruteForce" | "better" | "optimal">("optimal");
   const [generationTime, setGenerationTime] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
 
@@ -29,27 +28,30 @@ export default function Home() {
 
   // Load from local storage on mount
   useEffect(() => {
-    const savedSolutions = localStorage.getItem("dsa_solutions");
+    const savedCode = localStorage.getItem("dsa_code");
     const savedExplanation = localStorage.getItem("dsa_explanation");
-    const savedTrees = localStorage.getItem("dsa_trees");
+    const savedTree = localStorage.getItem("dsa_tree");
     const savedProblem = localStorage.getItem("dsa_problem");
     const savedLang = localStorage.getItem("dsa_language");
+    const savedApproach = localStorage.getItem("dsa_approach");
     
-    if (savedSolutions) setSolutions(JSON.parse(savedSolutions));
+    if (savedCode) setSolutionCode(savedCode);
     if (savedExplanation) setExplanation(JSON.parse(savedExplanation));
-    if (savedTrees) setTrees(JSON.parse(savedTrees));
+    if (savedTree) setExecutionTree(JSON.parse(savedTree));
     if (savedProblem) setProblem(savedProblem);
     if (savedLang) setLanguage(savedLang);
+    if (savedApproach) setApproach(savedApproach);
   }, []);
 
   // Save to local storage on change
   useEffect(() => {
-    if (solutions) localStorage.setItem("dsa_solutions", JSON.stringify(solutions));
+    if (solutionCode) localStorage.setItem("dsa_code", solutionCode);
     if (explanation.length > 0) localStorage.setItem("dsa_explanation", JSON.stringify(explanation));
-    if (trees) localStorage.setItem("dsa_trees", JSON.stringify(trees));
+    if (executionTree) localStorage.setItem("dsa_tree", JSON.stringify(executionTree));
     if (problem) localStorage.setItem("dsa_problem", problem);
     if (language) localStorage.setItem("dsa_language", language);
-  }, [solutions, explanation, trees, problem, language]);
+    if (approach) localStorage.setItem("dsa_approach", approach);
+  }, [solutionCode, explanation, executionTree, problem, language, approach]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -65,8 +67,8 @@ export default function Home() {
 
   const handleReset = () => {
     setProblem("");
-    setTrees(null);
-    setSolutions(null);
+    setExecutionTree(null);
+    setSolutionCode("");
     setExplanation([]);
     setError("");
     setGenerationTime(0);
@@ -78,15 +80,15 @@ export default function Home() {
     setLoading(true);
     setGenerationTime(0);
     setError("");
-    setTrees(null);
-    setSolutions(null);
+    setExecutionTree(null);
+    setSolutionCode("");
     setExplanation([]);
 
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problem, language }),
+        body: JSON.stringify({ problem, language, approach }),
       });
 
       const data = await res.json();
@@ -95,9 +97,9 @@ export default function Home() {
         throw new Error(data.error || "Failed to generate");
       }
 
-      setSolutions(data.solutions || null);
+      setSolutionCode(data.code || "");
       setExplanation(data.explanation || []);
-      setTrees(data.trees || null);
+      setExecutionTree(data.executionTree || null);
       setActiveTab("tree"); // Default to tree view after generating
     } catch (err: any) {
       setError(err.message);
@@ -150,6 +152,22 @@ export default function Home() {
             </select>
           </div>
           
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '8px', fontWeight: 500 }}>
+              Algorithm Approach
+            </label>
+            <select 
+              className="input-field" 
+              style={{ width: '100%', cursor: 'pointer', appearance: 'none', background: 'var(--bg-color) url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23A1A1AA%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E") no-repeat right 12px top 50%', backgroundSize: '10px' }}
+              value={approach}
+              onChange={(e) => setApproach(e.target.value)}
+            >
+              <option value="Brute Force">Brute Force</option>
+              <option value="Better">Better</option>
+              <option value="Optimal">Optimal</option>
+            </select>
+          </div>
+          
           <div style={{ display: 'flex', gap: '12px', marginTop: 'auto' }}>
             <button 
               className="secondary-button" 
@@ -198,7 +216,7 @@ export default function Home() {
           <div className={styles.canvas}>
              {activeTab === 'tree' && (
                <>
-                 {trees && (
+                 {executionTree && (
                    <div className={styles.zoomControls}>
                      <button className={styles.zoomButton} onClick={handleZoomOut} title="Zoom Out"><ZoomOut size={18} /></button>
                      <button className={styles.zoomButton} onClick={handleZoomReset} title="Reset Zoom"><RotateCcw size={16} /></button>
@@ -206,30 +224,10 @@ export default function Home() {
                    </div>
                  )}
                  <div className={styles.scrollViewport} style={{ textAlign: 'center' }}>
-                   {trees ? (
+                   {executionTree ? (
                      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                       <div className={styles.codeSubTabs} style={{ marginTop: '24px', flexShrink: 0 }}>
-                         <button 
-                           className={`${styles.codeSubTab} ${activeTreeTab === 'bruteForce' ? styles.activeCodeSubTab : ''}`}
-                           onClick={() => setActiveTreeTab('bruteForce')}
-                         >
-                           Brute Force
-                         </button>
-                         <button 
-                           className={`${styles.codeSubTab} ${activeTreeTab === 'better' ? styles.activeCodeSubTab : ''}`}
-                           onClick={() => setActiveTreeTab('better')}
-                         >
-                           Better
-                         </button>
-                         <button 
-                           className={`${styles.codeSubTab} ${activeTreeTab === 'optimal' ? styles.activeCodeSubTab : ''}`}
-                           onClick={() => setActiveTreeTab('optimal')}
-                         >
-                           Optimal
-                         </button>
-                       </div>
                        <div style={{ zoom: zoomLevel, padding: '40px', display: 'inline-block', minWidth: '100%', boxSizing: 'border-box' }}>
-                         <TreeVisualizer data={trees[activeTreeTab]} />
+                         <TreeVisualizer data={executionTree} />
                        </div>
                      </div>
                    ) : loading ? (
@@ -269,30 +267,10 @@ export default function Home() {
              )}
 
              {activeTab === 'code' && (
-               solutions ? (
+               solutionCode ? (
                  <div className={styles.codeContainer}>
-                   <div className={styles.codeSubTabs}>
-                     <button 
-                       className={`${styles.codeSubTab} ${activeCodeTab === 'bruteForce' ? styles.activeCodeSubTab : ''}`}
-                       onClick={() => setActiveCodeTab('bruteForce')}
-                     >
-                       Brute Force
-                     </button>
-                     <button 
-                       className={`${styles.codeSubTab} ${activeCodeTab === 'better' ? styles.activeCodeSubTab : ''}`}
-                       onClick={() => setActiveCodeTab('better')}
-                     >
-                       Better
-                     </button>
-                     <button 
-                       className={`${styles.codeSubTab} ${activeCodeTab === 'optimal' ? styles.activeCodeSubTab : ''}`}
-                       onClick={() => setActiveCodeTab('optimal')}
-                     >
-                       Optimal
-                     </button>
-                   </div>
                    <pre className={styles.codeBlock}>
-                     <code>{solutions[activeCodeTab]}</code>
+                     <code>{solutionCode}</code>
                    </pre>
                  </div>
                ) : loading ? (

@@ -49,6 +49,7 @@
 
 .problemInput {
   width: 100%;
+  flex: 1;
   min-height: 240px;
   resize: vertical;
   margin-bottom: 24px;
