@@ -24,14 +24,14 @@ export async function POST(req: Request) {
       "${problem}"
 
       Your task is to analyze this problem (focusing on algorithms that break down into subproblems like Merge Sort, Quick Sort, or recursive functions) and return a JSON object with three fields:
-      1. "code": A string containing the pure ${language} code for the **${approach}** algorithmic approach to this problem. DO NOT INCLUDE A SINGLE COMMENT (NO // OR # OR block comments) IN THE CODE.
-      2. "explanation": An array of strings, where each string is a clear, step-by-step explanation of the ${approach} algorithm's logic.
+      1. "code": A string containing the pure ${language} code for the **${approach}** algorithmic approach to this problem. DO NOT INCLUDE A SINGLE COMMENT (NO // OR # OR block comments) IN THE CODE. Keep the code extremely compact.
+      2. "explanation": An array of strings, where each string is a VERY CONCISE step-by-step explanation (max 10 words per step).
       3. "executionTree": A nested JSON object representing the execution/recursion tree of the ${approach} algorithm. If the approach does not have a recursive tree (e.g. iterative), provide a linear tree representing its execution state over time.
 
       The "executionTree" MUST have the following recursive schema:
       {
-        "state": "String representing the current state (e.g. '[5, 2, 9, 1, 5, 6]' or 'fib(5)')",
-        "description": "Short explanation of what happens in this node",
+        "state": "String representing the current state (e.g. '[5, 2]' or 'fib(5)')",
+        "description": "ULTRA-SHORT explanation of what happens in this node (max 5 words)",
         "children": [
           // Array of child nodes with the exact same structure (state, description, children).
           // If this is a leaf node, children should be an empty array [].
