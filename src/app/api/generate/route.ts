@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import Groq from 'groq-sdk';
 
-// Initialize the Gemini API client
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY
+});
 
 export async function POST(req: Request) {
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      return NextResponse.json({ error: 'GEMINI_API_KEY is not configured.' }, { status: 500 });
+    if (!process.env.GROQ_API_KEY) {
+      return NextResponse.json({ error: 'GROQ_API_KEY is not configured.' }, { status: 500 });
     }
 
     const { problem, language = 'Python 3', approach = 'Optimal' } = await req.json();
@@ -16,16 +17,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Problem description is required.' }, { status: 400 });
     }
 
-    const model = genAI.getGenerativeModel({ 
-      model: 'gemini-flash-latest',
-      generationConfig: {
-        responseMimeType: "application/json",
-      }
-    });
+    const prompt = `You are an expert algorithm designer and software engineer.
+      I need you to generate a pure code solution and a recursive execution tree for a specific problem.
 
-    const prompt = `
-      You are an expert algorithms instructor.
-      A user has provided the following Data Structures and Algorithms (DSA) problem:
+      Problem:
       "${problem}"
 
       Your task is to analyze this problem (focusing on algorithms that break down into subproblems like Merge Sort, Quick Sort, or recursive functions) and return a JSON object with three fields:
@@ -43,43 +38,28 @@ export async function POST(req: Request) {
         ]
       }
 
-      Ensure the JSON is perfectly valid and accurately reflects a tree structure.
-    `;
+      Return ONLY a raw JSON object matching the schema: { "code": "", "explanation": [], "executionTree": {} }`;
 
-    let result;
-    let retries = 3;
-    while (retries > 0) {
-      try {
-        result = await model.generateContent(prompt);
-        break;
-      } catch (error: any) {
-        if (error.status === 503 && retries > 1) {
-          retries--;
-          console.warn(`Gemini API 503 error. Retrying in 5 seconds... (${retries} retries left)`);
-          await new Promise(res => setTimeout(res, 5000));
-        } else if (error.status === 429) {
-          throw new Error("API Rate Limit Exceeded (429 Too Many Requests). Please wait 60 seconds and try again.");
-        } else {
-          throw error;
+    const chatCompletion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content: "You are a specialized JSON-generating algorithmic API. Output ONLY raw JSON matching the exact schema provided.",
+        },
+        {
+          role: "user",
+          content: prompt,
         }
-      }
-    }
+      ],
+      model: "llama-3.3-70b-versatile",
+      response_format: { type: "json_object" },
+      temperature: 0.1,
+    });
+
+    const responseText = chatCompletion.choices[0]?.message?.content || "";
     
-    if (!result) {
-        throw new Error("Failed to generate content after retries.");
-    }
-    const response = await result.response;
-    const text = response.text();
-    
-    // Strip out markdown code blocks if the model adds them
-    let jsonStr = text;
-    if (jsonStr.startsWith('\`\`\`json')) {
-      jsonStr = jsonStr.replace(/^\`\`\`json\n/, '').replace(/\n\`\`\`$/, '');
-    } else if (jsonStr.startsWith('\`\`\`')) {
-      jsonStr = jsonStr.replace(/^\`\`\`\n/, '').replace(/\n\`\`\`$/, '');
-    }
-    
-    const parsedData = JSON.parse(jsonStr);
+    // Parse the generated JSON response
+    const parsedData = JSON.parse(responseText);
 
     return NextResponse.json(parsedData);
   } catch (error: any) {

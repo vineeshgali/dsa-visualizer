@@ -21,7 +21,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("tree");
   const [generationTime, setGenerationTime] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [generatesLeft, setGeneratesLeft] = useState(20);
+  const [generatesLeft, setGeneratesLeft] = useState(14400);
 
   const handleZoomIn = () => setZoomLevel(prev => Math.min(prev + 0.2, 2));
   const handleZoomOut = () => setZoomLevel(prev => Math.max(prev - 0.2, 0.4));
@@ -50,9 +50,9 @@ export default function Home() {
     if (savedDate === today && savedCounter) {
       setGeneratesLeft(parseInt(savedCounter, 10));
     } else {
-      setGeneratesLeft(20);
+      setGeneratesLeft(14400);
       localStorage.setItem("dsa_counter_date", today);
-      localStorage.setItem("dsa_counter_val", "20");
+      localStorage.setItem("dsa_counter_val", "14400");
     }
   }, []);
 
