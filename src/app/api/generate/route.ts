@@ -57,6 +57,8 @@ export async function POST(req: Request) {
           retries--;
           console.warn(`Gemini API 503 error. Retrying in 5 seconds... (${retries} retries left)`);
           await new Promise(res => setTimeout(res, 5000));
+        } else if (error.status === 429) {
+          throw new Error("API Rate Limit Exceeded (429 Too Many Requests). Please wait 60 seconds and try again.");
         } else {
           throw error;
         }
@@ -80,8 +82,9 @@ export async function POST(req: Request) {
     const parsedData = JSON.parse(jsonStr);
 
     return NextResponse.json(parsedData);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error generating visualization data:', error);
-    return NextResponse.json({ error: 'Failed to generate visualization. Check server logs.' }, { status: 500 });
+    const message = error.message || 'Failed to generate visualization. Check server logs.';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

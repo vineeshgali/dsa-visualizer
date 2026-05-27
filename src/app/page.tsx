@@ -63,6 +63,15 @@ export default function Home() {
     };
   }, [loading]);
 
+  const handleReset = () => {
+    setProblem("");
+    setTrees(null);
+    setSolutions(null);
+    setExplanation([]);
+    setError("");
+    setGenerationTime(0);
+  };
+
   const handleGenerate = async () => {
     if (!problem.trim()) return;
     
@@ -141,14 +150,24 @@ export default function Home() {
             </select>
           </div>
           
-          <button 
-            className="primary-button" 
-            style={{ width: '100%' }}
-            onClick={handleGenerate}
-            disabled={loading || !problem.trim()}
-          >
-            {loading ? "Processing..." : "Visualize Problem"}
-          </button>
+          <div style={{ display: 'flex', gap: '12px', marginTop: 'auto' }}>
+            <button 
+              className="secondary-button" 
+              style={{ width: '35%', justifyContent: 'center' }}
+              onClick={handleReset}
+              disabled={loading}
+            >
+              Clear All
+            </button>
+            <button 
+              className="primary-button" 
+              style={{ width: '65%', justifyContent: 'center' }}
+              onClick={handleGenerate}
+              disabled={loading || !problem.trim()}
+            >
+              {loading ? "Processing..." : "Visualize"}
+            </button>
+          </div>
           
           {error && <p style={{ color: '#ef4444', marginTop: '12px', fontSize: '0.85rem' }}>{error}</p>}
         </aside>
