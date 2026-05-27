@@ -1,0 +1,210 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--bg-color);
+}
+
+.logo {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mainLayout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  flex: 1;
+}
+
+.sidebar {
+  border-right: 1px solid var(--surface-border);
+  padding: 24px;
+  background: var(--surface-color);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebarTitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.problemInput {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.visualizerArea {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-color);
+  position: relative;
+  min-width: 0;
+}
+
+.tabsHeader {
+  display: flex;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--surface-color);
+  padding: 0 16px;
+}
+
+.tab {
+  padding: 16px 24px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+.tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+
+.canvas {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.scrollViewport {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.zoomControls {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  gap: 8px;
+  background: var(--surface-color);
+  border: 1px solid var(--surface-border);
+  padding: 6px;
+  border-radius: 8px;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.zoomButton {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.zoomButton:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.placeholderContent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.codeContainer {
+  padding: 32px;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.codeBlock {
+  background: var(--surface-color);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  padding: 24px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #E2E8F0;
+  tab-size: 2;
+  width: 100%;
+  max-width: 900px;
+}
+
+.codeSubTabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+}
+
+.codeSubTab {
+  background: var(--surface-color);
+  border: 1px solid var(--surface-border);
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.codeSubTab:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.activeCodeSubTab {
+  background: var(--text-primary);
+  color: var(--bg-color);
+  border-color: var(--text-primary);
+}

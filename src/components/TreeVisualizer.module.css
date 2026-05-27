@@ -1,0 +1,104 @@
+.treeWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px;
+  min-width: max-content;
+  min-height: max-content;
+}
+
+.tree ul {
+  padding-top: 24px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+.tree li {
+  float: left;
+  text-align: center;
+  list-style-type: none;
+  position: relative;
+  padding: 24px 12px 0 12px;
+}
+
+/* Connectors */
+.tree li::before, .tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  border-top: 1px solid var(--surface-border);
+  width: 50%;
+  height: 24px;
+}
+.tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 1px solid var(--surface-border);
+}
+
+.tree li:only-child::after, .tree li:only-child::before {
+  display: none;
+}
+.tree li:only-child {
+  padding-top: 0;
+}
+
+.tree li:first-child::before, .tree li:last-child::after {
+  border: 0 none;
+}
+
+.tree li:last-child::before {
+  border-right: 1px solid var(--surface-border);
+}
+
+.tree ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-left: 1px solid var(--surface-border);
+  width: 0;
+  height: 24px;
+}
+
+/* Node Styling */
+.node {
+  border: 1px solid var(--surface-border);
+  padding: 12px 16px;
+  display: inline-block;
+  border-radius: 6px;
+  background: var(--surface-color);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease;
+  min-width: 120px;
+  max-width: 220px;
+  word-wrap: break-word;
+  position: relative;
+}
+
+.node:hover {
+  border-color: var(--secondary-color);
+}
+
+.state {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  padding: 6px;
+  background: var(--bg-color);
+  border-radius: 4px;
+  border: 1px solid var(--surface-border);
+}
+
+.description {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
