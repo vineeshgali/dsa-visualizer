@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
       Your task is to analyze this problem (focusing on algorithms that break down into subproblems like Merge Sort, Quick Sort, or recursive functions) and return a JSON object with three fields:
       1. "code": A string containing the pure ${language} code for the **${approach}** algorithmic approach to this problem. DO NOT INCLUDE A SINGLE COMMENT (NO // OR # OR block comments) IN THE CODE. You MUST preserve standard line breaks and proper indentation for readability.
-      2. "explanation": An array of strings, where each string is a VERY CONCISE step-by-step explanation (max 10 words per step).
+      2. "explanation": An array of strings, where each string is a detailed, descriptive step-by-step explanation of the algorithm's logic.
       3. "executionTree": A nested JSON object representing the execution/recursion tree of the ${approach} algorithm. If the approach does not have a recursive tree (e.g. iterative), provide a linear tree representing its execution state over time.
 
       The "executionTree" MUST have the following recursive schema:
