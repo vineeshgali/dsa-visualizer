@@ -27,6 +27,30 @@ export default function Home() {
   const handleZoomOut = () => setZoomLevel(prev => Math.max(prev - 0.2, 0.4));
   const handleZoomReset = () => setZoomLevel(1);
 
+  // Load from local storage on mount
+  useEffect(() => {
+    const savedSolutions = localStorage.getItem("dsa_solutions");
+    const savedExplanation = localStorage.getItem("dsa_explanation");
+    const savedTrees = localStorage.getItem("dsa_trees");
+    const savedProblem = localStorage.getItem("dsa_problem");
+    const savedLang = localStorage.getItem("dsa_language");
+    
+    if (savedSolutions) setSolutions(JSON.parse(savedSolutions));
+    if (savedExplanation) setExplanation(JSON.parse(savedExplanation));
+    if (savedTrees) setTrees(JSON.parse(savedTrees));
+    if (savedProblem) setProblem(savedProblem);
+    if (savedLang) setLanguage(savedLang);
+  }, []);
+
+  // Save to local storage on change
+  useEffect(() => {
+    if (solutions) localStorage.setItem("dsa_solutions", JSON.stringify(solutions));
+    if (explanation.length > 0) localStorage.setItem("dsa_explanation", JSON.stringify(explanation));
+    if (trees) localStorage.setItem("dsa_trees", JSON.stringify(trees));
+    if (problem) localStorage.setItem("dsa_problem", problem);
+    if (language) localStorage.setItem("dsa_language", language);
+  }, [solutions, explanation, trees, problem, language]);
+
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (loading) {
