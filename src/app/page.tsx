@@ -43,16 +43,16 @@ export default function Home() {
     if (savedLang) setLanguage(savedLang);
     if (savedApproach) setApproach(savedApproach);
 
-    const savedDate = localStorage.getItem("dsa_counter_date");
-    const savedCounter = localStorage.getItem("dsa_counter_val");
+    const savedDate = localStorage.getItem("dsa_groq_counter_date");
+    const savedCounter = localStorage.getItem("dsa_groq_counter_val");
     const today = new Date().toDateString();
 
     if (savedDate === today && savedCounter) {
       setGeneratesLeft(parseInt(savedCounter, 10));
     } else {
       setGeneratesLeft(14400);
-      localStorage.setItem("dsa_counter_date", today);
-      localStorage.setItem("dsa_counter_val", "14400");
+      localStorage.setItem("dsa_groq_counter_date", today);
+      localStorage.setItem("dsa_groq_counter_val", "14400");
     }
   }, []);
 
@@ -99,7 +99,7 @@ export default function Home() {
 
     const newCount = Math.max(0, generatesLeft - 1);
     setGeneratesLeft(newCount);
-    localStorage.setItem("dsa_counter_val", newCount.toString());
+    localStorage.setItem("dsa_groq_counter_val", newCount.toString());
 
     try {
       const res = await fetch("/api/generate", {
