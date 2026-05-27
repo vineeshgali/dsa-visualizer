@@ -21,6 +21,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("tree");
   const [generationTime, setGenerationTime] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [generatesLeft, setGeneratesLeft] = useState(1500);
 
   const handleZoomIn = () => setZoomLevel(prev => Math.min(prev + 0.2, 2));
   const handleZoomOut = () => setZoomLevel(prev => Math.max(prev - 0.2, 0.4));
@@ -41,6 +42,18 @@ export default function Home() {
     if (savedProblem) setProblem(savedProblem);
     if (savedLang) setLanguage(savedLang);
     if (savedApproach) setApproach(savedApproach);
+
+    const savedDate = localStorage.getItem("dsa_counter_date");
+    const savedCounter = localStorage.getItem("dsa_counter_val");
+    const today = new Date().toDateString();
+
+    if (savedDate === today && savedCounter) {
+      setGeneratesLeft(parseInt(savedCounter, 10));
+    } else {
+      setGeneratesLeft(1500);
+      localStorage.setItem("dsa_counter_date", today);
+      localStorage.setItem("dsa_counter_val", "1500");
+    }
   }, []);
 
   // Save to local storage on change
@@ -83,6 +96,10 @@ export default function Home() {
     setExecutionTree(null);
     setSolutionCode("");
     setExplanation([]);
+
+    const newCount = Math.max(0, generatesLeft - 1);
+    setGeneratesLeft(newCount);
+    localStorage.setItem("dsa_counter_val", newCount.toString());
 
     try {
       const res = await fetch("/api/generate", {
@@ -185,6 +202,12 @@ export default function Home() {
             >
               {loading ? "Processing..." : "Visualize"}
             </button>
+          </div>
+          
+          <div style={{ textAlign: 'center', marginTop: '16px', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500, letterSpacing: '0.3px' }}>
+              ⚡ {generatesLeft} free generations remaining today
+            </span>
           </div>
           
           {error && <p style={{ color: '#ef4444', marginTop: '12px', fontSize: '0.85rem' }}>{error}</p>}
